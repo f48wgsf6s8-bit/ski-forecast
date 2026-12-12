@@ -1,0 +1,57 @@
+# Runs the forecast in the cloud and publishes it as a website.
+# GitHub runs this on the schedule below, so the site stays fresh
+# even when your Mac is off.
+name: Update forecast
+
+on:
+  schedule:
+    - cron: "15 */3 * * *"   # every 3 hours (times are UTC)
+  workflow_dispatch:          # adds a "Run workflow" button on GitHub
+
+permissions:
+  contents: write   # lets it save forecast_log.csv back to the repo
+  pages: write
+  id-token: write
+
+concurrency:
+  group: forecast
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      TZ: America/Denver      # so "Today" and "Updated" use Utah time
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the forecast
+        run: python ski_forecast.py
+
+      - name: Save the forecast log
+        run: |
+          git config user.name "forecast-bot"
+          git config user.email "forecast-bot@users.noreply.github.com"
+          git add forecast_log.csv
+          git commit -m "Forecast log update" || echo "Nothing new to save"
+          git push
+
+      - name: Gather the website files
+        run: |
+          mkdir site
+          cp ski_forecast.html site/index.html
+          cp ski_forecast.html ski_news.html site/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
