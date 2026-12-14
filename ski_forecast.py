@@ -20,7 +20,7 @@ import urllib.request
 import webbrowser
 import ski_news  # builds the forecaster news page
 import ski_hourly  # next-24-hours section
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from html import escape
 
 # ----------------------------------------------------------------------------
@@ -68,8 +68,25 @@ OVERNIGHT_WEIGHT = 0.5    # how much of yesterday's snow still counts at first c
 WINDY_MPH = 30            # gusts above this: -1 (some lifts on wind hold)
 VERY_WINDY_MPH = 45       # gusts above this: -2 (upper lifts likely closed)
 WARM_F = 34               # high above this: -1 (heavy, wet snow)
-SNOW_RATIO = 12 
-SNOW_MAX_TEMP = 36
+SNOW_MAX_TEMP = 36       # warmer than this: rain, not snow
+# How many inches of snow one inch of water makes. Cold snow is fluffy, so it
+# piles up deeper. (at or below this temp F, ratio) - coldest first
+SNOW_RATIOS = [
+    (10, 20),   # 10°F or colder: cold smoke, 20:1
+    (20, 16),
+    (28, 13),
+    (32, 10),
+    (36, 8),    # right around freezing: heavy, wet snow
+]
+
+
+def snow_ratio(temp_f):
+    if temp_f is None:
+        return 12             # no temperature: use a middle-of-the-road guess
+    for limit, ratio in SNOW_RATIOS:
+        if temp_f <= limit:
+            return ratio
+    return 0                  # too warm, it's rain
 
 
 def powder_score(snow_today, snow_yesterday, gust, temp_high):
@@ -118,13 +135,15 @@ def pick(daily, key, model, i):
     series = daily.get(f"{key}_{model}") or daily.get(key) or []
     return series[i] if i < len(series) else None
 
-def snow_from_water(water, temp_high):
-    """Turn a model's water forcast into inches of snow."""
+def snow_from_water(water, temp_high, temp_low):
+    """Turn a model's water forecast into inches of snow."""
     if water is None:
         return None
     if temp_high is not None and temp_high > SNOW_MAX_TEMP:
         return 0
-    return water * SNOW_RATIO
+    # Typical snowfall temp for the day: halfway between the high and low
+    temps = [t for t in (temp_high, temp_low) if t is not None]
+    return water * snow_ratio(sum(temps) / len(temps) if temps else None)
 def build_resort(daily):
     days = []
     prev_snow = None
@@ -133,6 +152,7 @@ def build_resort(daily):
             m: snow_from_water(
                 pick(daily, "precipitation_sum", m, i),
                 pick(daily, "temperature_2m_max", m, i),
+                pick(daily, "temperature_2m_min", m, i),
             )
             for m in MODELS
         }
@@ -158,46 +178,69 @@ def build_resort(daily):
 
 
 # ----------------------------------------------------------------------------
-# Snow that already fell (last 24 hours and last 7 days)
+# Snow that already fell (last 24 hours and last 7 days) - MEASURED, not modeled
 # ----------------------------------------------------------------------------
-RECENT_MODEL = "gfs_seamless"  # same model as the hourly section (HRRR in the US)
+# Each resort's nearest SNOTEL station: (station id, name, elevation ft).
+# SNOTEL = government snow gauges run by the USDA. Free, no API key.
+SNOTEL = {
+    "Alta":           ("1308:UT:SNTL", "Atwater", 8750),
+    "Snowbird":       ("766:UT:SNTL",  "Snowbird", 9170),
+    "Brighton":       ("366:UT:SNTL",  "Brighton", 8790),
+    "Solitude":       ("366:UT:SNTL",  "Brighton", 8790),        # 1.5 mi away
+    "Deer Valley":    ("814:UT:SNTL",  "Thaynes Canyon", 9260),  # 3 mi away
+    "Snowbasin":      ("1300:UT:SNTL", "Powder Mountain", 8490), # 12 mi away, closest there is
+    "Arapahoe Basin": ("505:CO:SNTL",  "Grizzly Peak", 11110),
+    "Copper":         ("415:CO:SNTL",  "Copper Mountain", 10500),
+}
 
 
-def fetch_recent(lat, lon, elev_ft):
-    """Hour-by-hour precip and temp for the past 7 days."""
-    params = {
-        "latitude": lat,
-        "longitude": lon,
-        "elevation": round(elev_ft * 0.3048),
-        "hourly": "precipitation,temperature_2m",
-        "models": RECENT_MODEL,
-        "past_days": 7,        # go back a week
-        "forecast_days": 1,    # plus today, so we get the hours up to now
-        "timezone": "America/Denver",
-        "temperature_unit": "fahrenheit",
-        "precipitation_unit": "inch",
-    }
-    url = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(params)
+def fetch_snotel(station_id):
+    """Hourly snow depth (inches) for the last ~8 days, as [(time, depth), ...]."""
+    path = (f"/reportGenerator/view_csv/customSingleStationReport/hourly/start_of_period/"
+            f'{station_id}|id=""|name/-200,0/SNWD::value')
+    url = "https://wcc.sc.egov.usda.gov" + urllib.parse.quote(path, safe="/:,-=")
     with urllib.request.urlopen(url, timeout=30) as resp:
-        return json.load(resp)["hourly"]
-
-
-def recent_snow(hourly):
-    """Returns (last_24h, last_7_days) in inches. Only counts hours that already happened."""
-    now = datetime.now()
-    water = hourly.get("precipitation") or hourly.get(f"precipitation_{RECENT_MODEL}") or []
-    temp = hourly.get("temperature_2m") or hourly.get(f"temperature_2m_{RECENT_MODEL}") or []
-    last_24h = last_7d = 0.0
-    for i, stamp in enumerate(hourly.get("time", [])):
-        hours_ago = (now - datetime.fromisoformat(stamp)).total_seconds() / 3600
-        if hours_ago < 0 or hours_ago >= 7 * 24:   # future hour, or more than a week back
+        text = resp.read().decode()
+    rows = []
+    for line in text.splitlines():
+        if not line or line.startswith("#") or line.startswith("Date"):
             continue
-        w = water[i] if i < len(water) else None
-        t = temp[i] if i < len(temp) else None
-        snow = ski_hourly.snow_for_hour(w, t, SNOW_RATIO) or 0
-        last_7d += snow
-        if hours_ago < 24:
-            last_24h += snow
+        stamp, _, depth = line.partition(",")
+        if depth.strip():
+            rows.append((datetime.strptime(stamp, "%Y-%m-%d %H:%M"), float(depth)))
+    return rows
+
+
+def smooth(rows):
+    """Gauges glitch now and then (a 73" reading in the middle of 25s).
+    Replace each reading with the middle value of it and its 4 neighbors."""
+    out = []
+    for i, (t, _) in enumerate(rows):
+        nearby = sorted(d for _, d in rows[max(0, i - 2): i + 3])
+        out.append((t, nearby[len(nearby) // 2]))
+    return out
+
+
+def depth_gain(rows, start, end):
+    """New snow in a window = deepest reading minus the depth at the start.
+    Using the deepest point (not the last) so settling after a storm doesn't eat it."""
+    window = [d for t, d in rows if start <= t <= end]
+    if len(window) < 3:
+        return None
+    return max(0, max(window) - window[0])
+
+
+def snotel_snow(rows):
+    """Returns (last_24h, last_7_days) in inches, counted back from the latest reading."""
+    rows = smooth(rows)
+    if not rows:
+        return None, None
+    end = rows[-1][0]
+    day = timedelta(hours=24)
+    last_24h = depth_gain(rows, end - day, end)
+    # 7 days: add up each day's gain, so snow from early in the week still counts
+    gains = [depth_gain(rows, end - (k + 1) * day, end - k * day) for k in range(7)]
+    last_7d = sum(g for g in gains if g is not None) if any(g is not None for g in gains) else None
     return last_24h, last_7d
 
 
@@ -310,8 +353,10 @@ def render(results, errors, recent):
     rows = ""
     for name, days in results.items():
         past_24h, past_7d = recent.get(name, (None, None))
-        past = (f'<td class="past"><b>{fmt(past_24h, "&Prime;", 1)}</b></td>'
-                f'<td class="past past-end"><b>{fmt(past_7d, "&Prime;", 1)}</b></td>')
+        sid, station, elev = SNOTEL[name]
+        tip = escape(f"Measured at the {station} SNOTEL gauge ({elev:,} ft)")
+        past = (f'<td class="past" title="{tip}"><b>{fmt(past_24h, "&Prime;")}</b></td>'
+                f'<td class="past past-end" title="{tip}"><b>{fmt(past_7d, "&Prime;")}</b></td>')
         cells = past + "".join(
             f'<td {cell_style(d["score"])} title="{escape(d["agree"])}">'
             f'<b>{fmt(d["score"], "", 1)}</b><small>{fmt(d["snow_avg"], "&Prime;", 1)}</small></td>'
@@ -394,11 +439,11 @@ footer{{margin-top:36px;color:var(--mute);font-size:14px}}
 {err}
 <h2>Best bets, next 14 days</h2>
 {best}
-{ski_hourly.section(RESORTS, SNOW_RATIO)}
+{ski_hourly.section(RESORTS, snow_ratio)}
 <h2>Snow by day</h2>
 <div class="scroll">{snow_chart(results)}</div>
 <h2>Every resort, every day</h2>
-<p class="quiet">The first two columns are snow that already fell, estimated by the HRRR model (not measured at the stake). The rest is the forecast.</p>
+<p class="quiet">The first two columns are snow that already fell, measured by the nearest SNOTEL snow gauge (hover to see which). Gauges settle, so expect a bit less than the resort&rsquo;s stake. The rest is the forecast.</p>
 <div class="scroll"><table class="grid"><thead><tr><th></th><th class="past">Last 24h</th><th class="past past-end">Last 7 days</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>
 <h2>Model by model</h2>
 <p class="quiet">Snowfall at mid-mountain from each model. "Models split" means they disagree a lot, so treat that day as a maybe.</p>
@@ -416,11 +461,15 @@ def main():
             results[name] = build_resort(fetch(lat, lon, elev))
         except Exception as e:  # keep going if one resort fails
             errors.append((name, str(e)))
-            continue
+    gauges = {}
+    for name in results:
+        sid = SNOTEL[name][0]
         try:
-            recent[name] = recent_snow(fetch_recent(lat, lon, elev))
+            if sid not in gauges:
+                gauges[sid] = snotel_snow(fetch_snotel(sid))
+            recent[name] = gauges[sid]
         except Exception as e:
-            errors.append((f"{name} recent snow", str(e)))
+            errors.append((f"{name} snow gauge", str(e)))
     if not results:
         print("Couldn't reach the weather service. Check your internet and try again.")
         for n, e in errors:

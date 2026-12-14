@@ -54,11 +54,12 @@ def series(hourly, key):
 
 
 def snow_for_hour(water, temp, ratio):
+    """ratio is a number, or a function that takes the temperature (see snow_ratio)."""
     if water is None:
         return None
     if temp is not None and temp > RAIN_ABOVE_F:
         return 0.0
-    return water * ratio
+    return water * (ratio(temp) if callable(ratio) else ratio)
 
 
 def hour_color(inches):
