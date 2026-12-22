@@ -459,6 +459,9 @@ def render(results, errors, recent, hourly):
 
     err = "".join(f"<p class='err'>Couldn't load {escape(n)}: {escape(e)}</p>" for n, e in errors)
     stamp = datetime.now().strftime("%a %b %-d, %-I:%M %p")
+    # ski_accuracy.py makes this workbook; only link to it if it's there
+    has_report = os.path.exists(os.path.join(HERE, "ski_accuracy.xlsx"))
+    report_card = ' &nbsp; <a href="ski_accuracy.xlsx">How accurate are we? (Excel)</a>' if has_report else ""
     legend = "".join(
         f'<span><i style="background:{c}"></i>{f}&Prime;+</span>' for f, c in reversed(SNOW_COLORS) if f
     )
@@ -555,7 +558,7 @@ footer{{margin-top:28px;color:var(--mute);font-size:14px}}
 .hourly u{{display:none}}  /* "p" instead of "pm": no room on a phone */
 }}
 </style></head><body><main>
-<nav><a href="ski_news.html">Forecaster news →</a></nav>
+<nav><a href="ski_news.html">Forecaster news →</a>{report_card}</nav>
 <h1>Utah Ikon Powder Forecast</h1>
 <p class="quiet">Updated {escape(stamp)} · tap a resort for its graphs</p>
 {err}

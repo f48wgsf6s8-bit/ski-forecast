@@ -2,3 +2,4 @@ __pycache__/
 .DS_Store
 ski_forecast.html
 ski_news.html
+ski_accuracy.xlsx
