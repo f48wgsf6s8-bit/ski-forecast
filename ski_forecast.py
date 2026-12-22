@@ -231,13 +231,26 @@ def smooth(rows):
     return out
 
 
+GAUGE_WIGGLE = 1   # gauges bounce by an inch on dry days, so a rise this small counts as 0
+
+
+def biggest_rise(depths):
+    """The biggest climb from a low point to a later high point. If the snow
+    settles from 33 to 27 and a storm brings it back to 33, that's 6 new inches."""
+    low, best = depths[0], 0
+    for d in depths:
+        low = min(low, d)
+        best = max(best, d - low)
+    return best
+
+
 def depth_gain(rows, start, end):
-    """New snow in a window = deepest reading minus the depth at the start.
-    Using the deepest point (not the last) so settling after a storm doesn't eat it."""
+    """New snow in a window, in inches (None if the gauge barely reported)."""
     window = [d for t, d in rows if start <= t <= end]
     if len(window) < 3:
         return None
-    return max(0, max(window) - window[0])
+    rise = biggest_rise(window)
+    return rise if rise > GAUGE_WIGGLE else 0
 
 
 def snotel_snow(rows):

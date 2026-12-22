@@ -27,7 +27,7 @@ from zoneinfo import ZoneInfo
 import xlsxwriter
 from xlsxwriter.utility import xl_col_to_name, xl_rowcol_to_cell
 
-from ski_forecast import MODELS, SNOTEL, smooth
+from ski_forecast import GAUGE_WIGGLE, MODELS, SNOTEL, biggest_rise, smooth
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.path.join(HERE, "forecast_log.csv")
@@ -38,7 +38,7 @@ MODEL_NAMES = list(MODELS.values())
 # ----------------------------------------------------------------------------
 # Settings (these fill the yellow cells in the workbook)
 # ----------------------------------------------------------------------------
-IGNORE_RISE = 1        # gauges wiggle by an inch, so a rise this small counts as 0
+IGNORE_RISE = GAUGE_WIGGLE   # same rule as the site (set in ski_forecast.py)
 STORM_INCHES = 4       # this much in a day counts as a storm
 CONFIDENCE = 0.95      # 0.95 = 95% confidence intervals
 DETAIL_LEAD = 1        # model and resort tables grade forecasts made this many days ahead
@@ -72,16 +72,6 @@ def fetch_depths(station_id, start):
             pacific = datetime.strptime(stamp, "%Y-%m-%d %H:%M").replace(tzinfo=timezone(timedelta(hours=-8)))
             rows.append((pacific.astimezone(ZoneInfo("America/Denver")).replace(tzinfo=None), float(depth)))
     return rows
-
-
-def biggest_rise(depths):
-    """The biggest climb from a low point to a later high point. If the snow
-    settles from 33 to 27 and a storm brings it back to 33, that's 6 new inches."""
-    low, best = depths[0], 0
-    for d in depths:
-        low = min(low, d)
-        best = max(best, d - low)
-    return best
 
 
 def daily_rises(rows, start):
