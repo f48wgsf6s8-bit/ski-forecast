@@ -36,8 +36,8 @@ RESORTS = [
     ("Snowbasin",   41.2160, -111.8569, 7900, "Ikon"),
     ("Arapahoe Basin", 39.6425, -105.8719, 11500, "Colorado"),
     ("Copper",         39.5022, -106.1497, 11000, "Colorado"),
+    ("Winter Park",    39.8750, -105.7650, 10500, "Colorado"),
 ]
-CHART_SKIP = {"Arapahoe Basin", "Copper"}  # in the report, but not the bar chart
 # Snow stake cams (YOUR TURN: swap in each resort's own snow stake page)
 CAMS = {
     "Alta":           "https://www.skiutah.com/resorts/webcams?resort=Alta",
@@ -48,6 +48,7 @@ CAMS = {
     "Snowbasin":      "https://www.snowbasin.com/The-Mountain/Web-Cams",
     "Arapahoe Basin": "https://www.arapahoebasin.com/mountain-cams/",
     "Copper":         "https://www.coppercolorado.com/the-mountain/webcams/webcam-modal/#snow-stake-cam",
+    "Winter Park":    "https://winterparkresort.com/the-mountain/mountain-cams",
 }
 # Three big weather models. When they disagree, trust the forecast less.
 MODELS = {
@@ -56,7 +57,15 @@ MODELS = {
     "gem_seamless": "Canadian",
 }
 
-DAYS = 14
+DAYS = 15
+CHART_FULL_INCHES = 12   # bars are drawn against at least this, so only a real dump looks tall
+# The three snowfall totals on the main list: (label, first day, stop before this day).
+# Day 0 is today, so (0, 5) is today plus the next four days.
+PERIODS = [
+    ("Next 5 days", 0, 5),
+    ("Days 6–10", 5, 10),
+    ("Days 11–15", 10, 15),
+]
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -143,7 +152,7 @@ def snow_from_water(water, temp_high, temp_low):
         return 0
     # Typical snowfall temp for the day: halfway between the high and low
     temps = [t for t in (temp_high, temp_low) if t is not None]
-    return water * snow_ratio(sum(temps) / len(temps) if temps else None)
+    return max(0, water) * snow_ratio(sum(temps) / len(temps) if temps else None)
 def build_resort(daily):
     days = []
     prev_snow = None
@@ -162,7 +171,7 @@ def build_resort(daily):
         gust = avg(pick(daily, "wind_gusts_10m_max", m, i) for m in MODELS)
 
         vals = [v for v in snow.values() if v is not None]
-        if snow_avg is None or snow_avg < 1:
+        if snow_avg is None or snow_avg < 1 or len(vals) < 2:
             agree = ""
         else:
             spread = max(vals) - min(vals)
@@ -191,6 +200,7 @@ SNOTEL = {
     "Snowbasin":      ("1300:UT:SNTL", "Powder Mountain", 8490), # 12 mi away, closest there is
     "Arapahoe Basin": ("505:CO:SNTL",  "Grizzly Peak", 11110),
     "Copper":         ("415:CO:SNTL",  "Copper Mountain", 10500),
+    "Winter Park":    ("335:CO:SNTL",  "Berthoud Summit", 11300),  # 5 mi away, and higher
 }
 
 
@@ -298,36 +308,118 @@ def snow_color(inches):
     return SNOW_COLORS[-1][1]
 
 
-def snow_chart(results):
-    """One row of bars per resort, one bar per day."""
-    top = max((d["snow_avg"] or 0) for name, days in results.items()
-              if name not in CHART_SKIP for d in days) or 1
-    rows = ""
-    for name, days in results.items():
-        if name in CHART_SKIP:
-            continue
-        bars = ""
-        for d in days:
-            inches = d["snow_avg"] or 0
-            height = max(2, inches / top * 70)  # tallest bar = 70px
-            label = f"{inches:.0f}" if inches >= 1 else ""
-            bars += (
-                f'<div class="bar" title="{escape(day_label(d["date"]))}: {inches:.1f} in">'
-                f"<small>{label}</small>"
-                f'<span style="height:{height:.0f}px;background:{snow_color(inches)}"></span></div>'
-            )
-        rows += f'<div class="chart-row"><b>{escape(name)}</b><div class="bars">{bars}</div></div>'
-    first = next(iter(results.values()))
-    days_row = "".join(f"<small>{escape(day_label(d['date']))}</small>" for d in first)
-    legend = "".join(
-        f'<span><i style="background:{c}"></i>{f}&Prime;+</span>' for f, c in reversed(SNOW_COLORS)
+def period_total(days, start, stop):
+    """Inches of snow added up over one period (None if there's no forecast)."""
+    snow = [d["snow_avg"] for d in days[start:stop] if d["snow_avg"] is not None]
+    return sum(snow) if snow else None
+
+
+def fmt_total(inches):
+    """Whole inches, but a dusting shows as <1 instead of 0."""
+    if inches is not None and 0.1 <= inches < 1:
+        return "&lt;1&Prime;"
+    return fmt(inches, "&Prime;")
+
+
+def date_range(days, start, stop):
+    first, last = (date.fromisoformat(d["date"]) for d in (days[start], days[start:stop][-1]))
+    end = last.strftime("%-d") if first.month == last.month else last.strftime("%b %-d")
+    return f"{first.strftime('%b %-d')}–{end}"
+
+
+def day_bars(days, top, tallest, dates):
+    """Snow bars, one per day. The inches go on top of each bar.
+    dates=True also writes the date under it."""
+    bars = ""
+    for d in days:
+        inches = d["snow_avg"] or 0
+        day = date.fromisoformat(d["date"])
+        height = inches / top * tallest
+        count = f"<b>{round(inches)}</b>" if round(inches) else ""
+        label = f"{day.strftime('%a')[0]}<br>{day.day}" if dates else day.strftime("%a")[0]
+        bars += (
+            f'<span class="bar" title="{escape(day_label(d["date"]))}: {fmt(d["snow_avg"], " in", 1)}">'
+            f'{count}<i style="height:{height:.0f}px;background:{snow_color(round(inches))}"></i>'
+            f"<small>{label}</small></span>"
+        )
+    return bars
+
+
+def bracket_chart(days, top, tallest, dates):
+    """All the days in one unbroken row of bars, with a bracket over each
+    period showing its total snow."""
+    brackets = "".join(
+        f'<span class="bracket" style="grid-column:{start + 1}/{stop + 1}"><small>{label}</small>'
+        f"<b>{fmt_total(period_total(days, start, stop))}</b><i></i></span>"
+        for label, start, stop in PERIODS
     )
+    size = "big-chart" if dates else "small-chart"
+    return (f'<span class="graph {size}"><span class="bars">{brackets}</span>'
+            f'<span class="bars days">{day_bars(days, top, tallest, dates)}</span></span>')
+
+
+def model_table(days):
+    """Each model's snowfall, day by day."""
+    heads = "".join(f"<th>{escape(v)}</th>" for v in MODELS.values())
+    body = ""
+    for d in days:
+        cells = "".join(f"<td>{fmt(d['snow'][m], '&Prime;', 1)}</td>" for m in MODELS)
+        flag = "split" if d["agree"] == "Models split" else ""
+        body += (
+            f"<tr><td>{escape(day_label(d['date']))}</td>{cells}"
+            f"<td>{fmt(d['hi'], '°')} / {fmt(d['lo'], '°')}</td>"
+            f"<td>{fmt(d['gust'], ' mph')}</td>"
+            f"<td class='{flag}'>{escape(d['agree'])}</td>"
+            f"<td><b>{fmt(d['score'], '', 1)}</b></td></tr>"
+        )
     return (
-        f'<div class="chart">{rows}'
-        f'<div class="chart-row"><b></b><div class="bars labels">{days_row}</div></div>'
-        f'<div class="legend">{legend}</div></div>'
+        f"<div class='scroll'><table class='detail'><thead><tr><th>Day</th>{heads}"
+        f"<th>High / low</th><th>Gusts</th><th>Agreement</th><th>Score</th></tr></thead>"
+        f"<tbody>{body}</tbody></table></div>"
     )
-def render(results, errors, recent):
+
+
+def resort_row(name, days, past, top, hourly):
+    """One resort: the snowfall totals, and a dropdown holding its graphs."""
+    past_24h, past_7d = past
+    _, station, elev = SNOTEL[name]
+    gauge = f"{station} SNOTEL gauge, {elev:,} ft"
+    # The big daily chart is scaled to this resort's own biggest day
+    own_top = max(max((d["snow_avg"] or 0) for d in days), CHART_FULL_INCHES)
+    return f"""<details class="resort"><summary><span class="row">
+<span class="who"><b>{escape(name)}</b><small title="{escape(gauge)}">{fmt(past_24h, "&Prime;")} last 24h · {fmt(past_7d, "&Prime;")} last 7 days</small></span>
+{bracket_chart(days, top, 95, False)}<span class="chev" aria-hidden="true"></span></span></summary>
+<div class="inside">
+<h3>Snow by day</h3>
+{bracket_chart(days, own_top, 130, True)}
+<h3>Next 24 hours</h3>
+{hourly or "<p class='quiet'>No hourly forecast right now.</p>"}
+<details class="models"><summary>Model by model</summary>{model_table(days)}</details>
+<p class="quiet">Past snow measured at the {escape(gauge)}. <a href="{escape(CAMS[name])}">Snow stake cam</a></p>
+</div></details>"""
+
+
+def resort_list(results, recent, hourly):
+    """Every resort, grouped by state."""
+    # One scale for all the small bars, so resorts can be compared by eye
+    top = max(max((d["snow_avg"] or 0) for days in results.values() for d in days), CHART_FULL_INCHES)
+    first = next(iter(results.values()))
+    head = "".join(
+        f"<span>{label}<small>{date_range(first, start, stop)}</small></span>" for label, start, stop in PERIODS
+    )
+    out = ""
+    for region, access in (("Utah", "Ikon"), ("Colorado", "Colorado")):
+        rows = "".join(
+            resort_row(r[0], results[r[0]], recent.get(r[0], (None, None)), top, hourly.get(r[0]))
+            for r in RESORTS if r[4] == access and r[0] in results
+        )
+        if rows:
+            out += (f'<section class="list"><div class="row head"><h2>{region}</h2><div class="periods">{head}</div><span></span></div>'
+                    f"{rows}</section>")
+    return out
+
+
+def render(results, errors, recent, hourly):
     dates = next(iter(results.values()))[: DAYS] if results else []
     dates = [d["date"] for d in dates]
 
@@ -339,116 +431,142 @@ def render(results, errors, recent):
     top = [t for t in ranked if t[0] >= 2][:3]
     if top:
         picks = "".join(
-            f'<li><b>{escape(name)}</b>, {escape(day_label(d["date"]))}'
-            f'<span class="big">{s:.1f}</span>'
-            f'<small>{fmt(d["snow_avg"], "&Prime; new", 1)} · {escape(d["agree"] or "light snow")}</small></li>'
+            f'<li><span><b>{escape(name)}</b>, {escape(day_label(d["date"]))}</span>'
+            f'<span class="big">{fmt(d["snow_avg"], "&Prime;")}</span>'
+            f'<small>Powder score {s:.1f} · {escape(d["agree"] or "light snow")}</small></li>'
             for s, name, d in top
         )
         best = f'<ol class="picks">{picks}</ol>'
     else:
-        best = '<p class="quiet">No real storms in the next 14 days. Groomer season.</p>'
+        best = f'<p class="quiet">No real storms in the next {DAYS} days. Groomer season.</p>'
 
     # Grid: resorts x days
     head = "".join(f"<th>{escape(day_label(d))}</th>" for d in dates)
     rows = ""
     for name, days in results.items():
+        cells = "".join(
+            f'<td {cell_style(d["score"])} title="{escape(d["agree"])}">'
+            f'<b>{fmt(d["snow_avg"], "&Prime;", 1)}</b><small>{fmt(d["score"], "", 1)}</small></td>'
+            for d in days
+        )
+        total = f'<td class="total"><b>{fmt_total(period_total(days, 0, DAYS))}</b><small>next {DAYS} days</small></td>'
         past_24h, past_7d = recent.get(name, (None, None))
-        sid, station, elev = SNOTEL[name]
+        _, station, elev = SNOTEL[name]
         tip = escape(f"Measured at the {station} SNOTEL gauge ({elev:,} ft)")
         past = (f'<td class="past" title="{tip}"><b>{fmt(past_24h, "&Prime;")}</b></td>'
                 f'<td class="past past-end" title="{tip}"><b>{fmt(past_7d, "&Prime;")}</b></td>')
-        cells = past + "".join(
-            f'<td {cell_style(d["score"])} title="{escape(d["agree"])}">'
-            f'<b>{fmt(d["score"], "", 1)}</b><small>{fmt(d["snow_avg"], "&Prime;", 1)}</small></td>'
-            for d in days
-        )
-        rows += f"<tr><th>{escape(name)}</th>{cells}</tr>"
-
-    # Detail per resort
-    details = ""
-    access = {r[0]: r[4] for r in RESORTS}
-    for name, days in results.items():
-        model_heads = "".join(f"<th>{escape(v)}</th>" for v in MODELS.values())
-        body = ""
-        for d in days:
-            model_cells = "".join(f"<td>{fmt(d['snow'][m], '&Prime;', 1)}</td>" for m in MODELS)
-            flag = "split" if d["agree"] == "Models split" else ""
-            body += (
-                f"<tr><td>{escape(day_label(d['date']))}</td>{model_cells}"
-                f"<td>{fmt(d['hi'], '°')} / {fmt(d['lo'], '°')}</td>"
-                f"<td>{fmt(d['gust'], ' mph')}</td>"
-                f"<td class='{flag}'>{escape(d['agree'])}</td>"
-                f"<td><b>{fmt(d['score'], '', 1)}</b></td></tr>"
-            )
-        details += (
-            f"<details><summary>{escape(name)} <span class='quiet'>· {escape(access[name])}</span></summary>"
-            f"<div class='scroll'><table class='detail'><thead><tr><th>Day</th>{model_heads}"
-            f"<th>High / low</th><th>Gusts</th><th>Agreement</th><th>Score</th></tr></thead>"
-            f"<tbody>{body}</tbody></table></div></details>"
-        )
+        rows += f"<tr><th>{escape(name)}</th>{past}{total}{cells}</tr>"
 
     err = "".join(f"<p class='err'>Couldn't load {escape(n)}: {escape(e)}</p>" for n, e in errors)
     stamp = datetime.now().strftime("%a %b %-d, %-I:%M %p")
-    cams = " · ".join(f'<a href="{escape(url)}">{escape(name)}</a>' for name, url in CAMS.items())
+    legend = "".join(
+        f'<span><i style="background:{c}"></i>{f}&Prime;+</span>' for f, c in reversed(SNOW_COLORS) if f
+    )
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Utah Ikon Powder Forecast</title>
 <style>
-:root{{--bg:#f7f9fc;--card:#fff;--ink:#0d1b2a;--mute:#5b6b7d;--line:#dde4ee;--acc:#1668d6}}
-@media(prefers-color-scheme:dark){{:root{{--bg:#0b1220;--card:#121b2c;--ink:#e8eef7;--mute:#93a3b8;--line:#22314a}}}}
+:root{{--bg:#f7f9fc;--card:#fff;--ink:#0d1b2a;--mute:#5b6b7d;--line:#dde4ee;--acc:#1668d6;--head:#12355b;--bad:#b91c1c}}
+@media(prefers-color-scheme:dark){{:root{{--bg:#0b1220;--card:#121b2c;--ink:#e8eef7;--mute:#93a3b8;--line:#2b3c58;--acc:#6aa8ff;--head:#1b3a61;--bad:#ff8a80}}}}
 *{{box-sizing:border-box}}
 body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}}
-main{{max-width:1180px;margin:auto;padding:28px 16px 60px}}
+main{{max-width:900px;margin:auto;padding:28px 16px 60px}}
 h1{{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:0 0 4px}}
 h2{{font-size:20px;margin:36px 0 12px}}
 .quiet{{color:var(--mute);font-weight:400}}
-.picks{{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}}
-.picks li{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid}}
-.big{{font-size:44px;font-weight:700;color:var(--acc);line-height:1.1}}
-.picks small{{color:var(--mute)}}
-.scroll{{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}}
+a{{color:var(--acc)}}
+h3{{font-size:15px;margin:20px 0 8px}}
+nav a{{font-weight:600;text-decoration:none}}
+.err{{color:var(--bad)}}
+.picks{{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}}
+.picks li{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:1fr auto;align-items:center}}
+.picks small{{color:var(--mute);grid-column:1}}
+.big{{font-size:28px;font-weight:700;color:var(--acc);line-height:1;grid-column:2;grid-row:1/3}}
+
+/* the resort list */
+.list{{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:20px;overflow:hidden}}
+.row{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px) 16px;gap:20px;align-items:center;padding:12px 18px}}
+.head{{background:var(--head);color:#fff;padding-top:10px;padding-bottom:10px}}
+.head h2{{margin:0;font-size:18px}}
+.head span{{font-weight:600;font-size:14px;line-height:1.3}}
+.head small{{display:block;font-weight:400;opacity:.8}}
+.resort{{border-top:1px solid var(--line)}}
+summary{{cursor:pointer}}
+.resort>summary{{list-style:none}}
+.resort>summary::-webkit-details-marker{{display:none}}
+.resort>summary:hover,.resort[open]>summary{{background:var(--bg)}}
+summary:focus-visible{{outline:2px solid var(--acc);outline-offset:-2px}}
+.who b{{display:block;font-size:18px;line-height:1.3}}
+.who small{{color:var(--mute);font-size:13px}}
+.periods{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}}
+.graph{{display:block}}
+.graph .bars{{grid-template-columns:repeat({DAYS},minmax(0,1fr))}}
+.small-chart .days{{height:131px}}
+.bracket{{text-align:center;margin:0 2px 4px}}
+.bracket b{{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}}
+.bracket small{{display:block;font-size:12px;color:var(--mute)}}
+.bracket i{{display:block;height:7px;border:2px solid var(--mute);border-bottom:0;border-radius:3px 3px 0 0}}
+.small-chart .bracket small{{display:none}}
+.chev{{width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)}}
+.resort[open]>summary .chev{{transform:rotate(225deg)}}
+.bars{{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end}}
+.bar{{display:flex;flex-direction:column;align-items:center}}
+.bar i{{display:block;box-sizing:content-box;width:100%;border-bottom:2px solid var(--mute);box-shadow:inset 1px 0 rgba(255,255,255,.5)}}  /* no gaps: bars touch */
+.bar b{{font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}}
+
+.bar small{{font-size:11px;line-height:1.3;color:var(--mute);text-align:center}}
+
+/* inside a resort's dropdown */
+.inside{{padding:0 18px 14px}}
+.hourly u{{text-decoration:none}}
+.hourly .bar b{{font-size:12px;font-weight:600}}
+.models{{margin-top:16px}}
+.models>summary,.more>summary{{font-weight:600;color:var(--acc);padding:6px 0}}
+
+/* tables */
+.scroll{{overflow-x:auto}}
 table{{border-collapse:collapse;width:100%}}
 th,td{{padding:8px 10px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}}
-tbody th,.grid tbody th{{text-align:left}}
+.grid tbody th{{text-align:left}}
 .grid tbody th,.grid thead th:first-child{{position:sticky;left:0;background:var(--card);z-index:1}}
 .grid td{{min-width:64px}}
-.chart{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:760px}}
-.chart-row{{display:grid;grid-template-columns:100px 1fr;align-items:end;gap:10px;margin-bottom:12px}}
-.bars{{display:grid;grid-template-columns:repeat({DAYS},1fr);gap:4px;align-items:end}}
-.bar{{display:flex;flex-direction:column;align-items:center;gap:2px}}
-.bar span{{display:block;width:100%;border-radius:3px 3px 0 0}}
-.bar small,.labels small{{font-size:11px;color:var(--mute);text-align:center;white-space:nowrap}}
-.legend{{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-left:110px}}
-.legend i{{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}}
 .grid td b{{display:block;font-size:17px}}
 .grid td small{{opacity:.85}}
+.grid .total,.grid .past-end{{border-right:2px solid var(--line)}}
 .grid .past{{background:var(--bg)}}
-.grid .past-end{{border-right:2px solid var(--line)}}
-details{{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:4px 14px}}
-summary{{cursor:pointer;font-weight:600;padding:10px 0}}
-details `.`scroll{{border:0}}
-.split{{color:#c2410c;font-weight:600}}
-.err{{color:#b91c1c}}
-footer{{margin-top:36px;color:var(--mute);font-size:14px}}
+.more{{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:20px;padding:6px 18px}}
+.split{{color:var(--bad);font-weight:600}}
+.legend{{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}}
+.legend i{{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}}
+footer{{margin-top:28px;color:var(--mute);font-size:14px}}
+
+/* phones: name on top, the three totals bracketed over the graph under it */
+@media(max-width:760px){{
+.row{{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 14px;position:relative}}
+.who{{padding-right:24px}}
+.head .periods,.head>span{{display:none}}
+.small-chart .bracket small{{display:block}}
+.chev{{position:absolute;right:18px;top:20px}}
+.inside{{padding:0 14px 14px}}
+.bar b{{font-size:13px}}
+.hourly .bar b{{font-size:10px}}
+.hourly .bar small{{font-size:10px}}
+.hourly u{{display:none}}  /* "p" instead of "pm": no room on a phone */
+}}
 </style></head><body><main>
 <nav><a href="ski_news.html">Forecaster news →</a></nav>
 <h1>Utah Ikon Powder Forecast</h1>
-<p class="quiet">Updated {escape(stamp)} · score 0–10 = fresh snow, minus wind and warmth</p>
-<p class="cams">Snow stake cams: {cams}</p>
+<p class="quiet">Updated {escape(stamp)} · tap a resort for its graphs</p>
 {err}
-<h2>Best bets, next 14 days</h2>
 {best}
-{ski_hourly.section(RESORTS, snow_ratio)}
-<h2>Snow by day</h2>
-<div class="scroll">{snow_chart(results)}</div>
-<h2>Every resort, every day</h2>
-<p class="quiet">The first two columns are snow that already fell, measured by the nearest SNOTEL snow gauge (hover to see which). Gauges settle, so expect a bit less than the resort&rsquo;s stake. The rest is the forecast.</p>
-<div class="scroll"><table class="grid"><thead><tr><th></th><th class="past">Last 24h</th><th class="past past-end">Last 7 days</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>
-<h2>Model by model</h2>
-<p class="quiet">Snowfall at mid-mountain from each model. "Models split" means they disagree a lot, so treat that day as a maybe.</p>
-{details}
-<footer>Forecast data: Open-Meteo (GFS, ECMWF, GEM). Scores are a rough guide, not an avalanche or road report — check UDOT and the Utah Avalanche Center before you drive up.</footer>
+{resort_list(results, recent, hourly)}
+<div class="legend"><span>Snow per day:</span>{legend}</div>
+<details class="more"><summary>Snow and powder scores, every resort by day</summary>
+<p class="quiet">Top number is that day&rsquo;s snow. Under it is the powder score: 0–10 for fresh snow, minus wind and warmth. Darker blue = better score. The gray columns are snow that already fell, measured by the nearest snow gauge.</p>
+<div class="scroll"><table class="grid"><thead><tr><th></th><th class="past">Last 24h</th><th class="past past-end">Last 7 days</th><th class="total">Total</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>
+</details>
+<footer>Days 11–15 are a rough guess: fewer models reach that far and they often disagree. Forecast data: Open-Meteo (GFS, ECMWF, GEM). Scores are a rough guide, not an avalanche or road report — check UDOT and the Utah Avalanche Center before you drive up.</footer>
 </main></body></html>"""
 
 
@@ -475,10 +593,12 @@ def main():
         for n, e in errors:
             print(f"  {n}: {e}")
         return
+    hourly, hourly_errors = ski_hourly.charts([r for r in RESORTS if r[0] in results], snow_ratio)
+    errors += [(f"{n} hourly", e) for n, e in hourly_errors]
     log_run(results)
     out = os.path.join(HERE, "ski_forecast.html")
     with open(out, "w") as f:
-        f.write(render(results, errors, recent))
+        f.write(render(results, errors, recent, hourly))
     print(f"Done. Report: {out}")
     ski_news.build()
     webbrowser.open("file://" + out)

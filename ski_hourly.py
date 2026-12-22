@@ -3,12 +3,12 @@
 Next-24-hours snow, hour by hour
 --------------------------------
 Used by ski_forecast.py. For each resort it fetches an hourly forecast and
-draws a row of 24 bars, one per hour, colored by how hard it's snowing.
+draws 24 bars, one per hour, colored by how hard it's snowing.
 
 The hourly forecast comes from the American model setup, which uses the
 HRRR for the first day or two. The HRRR is a high-resolution US model
 (about 2 miles per grid square), so it sees the mountains better than the
-global models in the 10-day forecast.
+global models in the 15-day forecast.
 """
 import json
 import urllib.parse
@@ -94,16 +94,12 @@ def build_rows(resorts, ratio):
     return rows, times, errors
 
 
-def section(resorts, ratio):
-    """HTML for the whole 'Next 24 hours' section."""
+def charts(resorts, ratio):
+    """Returns ({resort name: its 24-hour chart as HTML}, errors)."""
     rows, times, errors = build_rows(resorts, ratio)
-    err = "".join(f"<p class='err'>Couldn't load hourly for {escape(n)}: {escape(e)}</p>" for n, e in errors)
-    if not rows:
-        return f"<h2>Next 24 hours</h2>{err}"
-
-    biggest = max((s or 0) for _, hours in rows for s, _, _ in hours)
+    biggest = max([s or 0 for _, hours in rows for s, _, _ in hours], default=0)
     top = max(biggest, 1.0)  # so a light dusting doesn't look like a dump
-    body = ""
+    out = {}
     for name, hours in rows:
         total = sum(s or 0 for s, _, _ in hours)
         bars = ""
@@ -114,30 +110,11 @@ def section(resorts, ratio):
                 tip += f", {t:.0f}°F"
             if g is not None:
                 tip += f", gusts {g:.0f} mph"
-            bars += (f'<span class="hb" title="{escape(tip)}" '
-                     f'style="height:{max(2, inches / top * 48):.0f}px;background:{hour_color(inches)}"></span>')
-        body += (f'<div class="hr-row"><b>{escape(name)}</b>'
-                 f'<span class="hr-total">{total:.1f}&Prime;</span><div class="hr-bars">{bars}</div></div>')
-
-    labels = "".join(f"<small>{escape(hour_label(t)) if i % 3 == 0 else ''}</small>" for i, t in enumerate(times))
-    legend = "".join(f'<span><i style="background:{c}"></i>{f}&Prime;/hr+</span>'
-                     for f, c in reversed(HOUR_COLORS) if f > 0)
-    n = len(times)
-    return f"""
-<style>
-.hourly{{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:760px}}
-.hr-row{{display:grid;grid-template-columns:110px 52px 1fr;align-items:end;gap:10px;margin-bottom:10px}}
-.hr-total{{font-weight:700;text-align:right}}
-.hr-bars{{display:grid;grid-template-columns:repeat({n},1fr);gap:2px;align-items:end;height:50px}}
-.hb{{display:block;border-radius:2px 2px 0 0}}
-.hr-labels small{{font-size:11px;color:var(--mute);white-space:nowrap}}
-.hr-legend{{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0 0 172px}}
-.hr-legend i{{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}}
-</style>
-<h2>Next 24 hours</h2>
-<p class="quiet">Snow each hour from the high-resolution HRRR model. Total is the next 24 hours. Hover a bar for the details.</p>
-{err}
-<div class="scroll"><div class="hourly">{body}
-<div class="hr-row"><b></b><span></span><div class="hr-bars hr-labels" style="height:auto">{labels}</div></div>
-<div class="hr-legend">{legend}</div></div></div>
-"""
+            amount = f"{inches:.1f}".removeprefix("0") if inches >= 0.05 else ""  # 0.3 -> .3
+            hour = datetime.fromisoformat(times[i])
+            bars += (f'<span class="bar" title="{escape(tip)}"><b>{amount}</b>'
+                     f'<i style="height:{inches / top * 80:.0f}px;background:{hour_color(inches)}"></i>'
+                     f'<small>{hour.strftime("%-I")}<br>{hour.strftime("%p").lower()[0]}<u>m</u></small></span>')
+        out[name] = (f'<p class="quiet">{total:.1f}&Prime; total. Inches each hour:</p>'
+                     f'<div class="bars hourly">{bars}</div>')
+    return out, errors
