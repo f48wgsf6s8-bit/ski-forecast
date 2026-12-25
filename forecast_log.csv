@@ -36328,3 +36328,345 @@ run_date,resort,target_date,days_ahead,model,snow_in
 2026-12-24,Winter Park,2027-01-06,13,European,0
 2026-12-24,Winter Park,2027-01-07,14,American,2.64
 2026-12-24,Winter Park,2027-01-07,14,European,0.13
+2026-12-25,Alta,2026-12-25,0,American,5.98
+2026-12-25,Alta,2026-12-25,0,European,1.2
+2026-12-25,Alta,2026-12-25,0,Canadian,7.74
+2026-12-25,Alta,2026-12-26,1,American,0
+2026-12-25,Alta,2026-12-26,1,European,0.26
+2026-12-25,Alta,2026-12-26,1,Canadian,1.2
+2026-12-25,Alta,2026-12-27,2,American,0.94
+2026-12-25,Alta,2026-12-27,2,European,0.62
+2026-12-25,Alta,2026-12-27,2,Canadian,7.94
+2026-12-25,Alta,2026-12-28,3,American,0
+2026-12-25,Alta,2026-12-28,3,European,0
+2026-12-25,Alta,2026-12-28,3,Canadian,0
+2026-12-25,Alta,2026-12-29,4,American,0
+2026-12-25,Alta,2026-12-29,4,European,0
+2026-12-25,Alta,2026-12-29,4,Canadian,0.31
+2026-12-25,Alta,2026-12-30,5,American,5.07
+2026-12-25,Alta,2026-12-30,5,European,1.95
+2026-12-25,Alta,2026-12-30,5,Canadian,10.44
+2026-12-25,Alta,2026-12-31,6,American,12.29
+2026-12-25,Alta,2026-12-31,6,European,3.83
+2026-12-25,Alta,2026-12-31,6,Canadian,11.05
+2026-12-25,Alta,2027-01-01,7,American,7.22
+2026-12-25,Alta,2027-01-01,7,European,4.84
+2026-12-25,Alta,2027-01-01,7,Canadian,0.35
+2026-12-25,Alta,2027-01-02,8,American,8.14
+2026-12-25,Alta,2027-01-02,8,European,13.1
+2026-12-25,Alta,2027-01-02,8,Canadian,2.61
+2026-12-25,Alta,2027-01-03,9,American,0.24
+2026-12-25,Alta,2027-01-03,9,European,0.88
+2026-12-25,Alta,2027-01-04,10,American,0
+2026-12-25,Alta,2027-01-04,10,European,0
+2026-12-25,Alta,2027-01-05,11,American,0.19
+2026-12-25,Alta,2027-01-05,11,European,0
+2026-12-25,Alta,2027-01-06,12,American,2.36
+2026-12-25,Alta,2027-01-06,12,European,0
+2026-12-25,Alta,2027-01-07,13,American,12.66
+2026-12-25,Alta,2027-01-07,13,European,0
+2026-12-25,Alta,2027-01-08,14,American,1.88
+2026-12-25,Snowbird,2026-12-25,0,American,5.98
+2026-12-25,Snowbird,2026-12-25,0,European,1.2
+2026-12-25,Snowbird,2026-12-25,0,Canadian,7.74
+2026-12-25,Snowbird,2026-12-26,1,American,0
+2026-12-25,Snowbird,2026-12-26,1,European,0.26
+2026-12-25,Snowbird,2026-12-26,1,Canadian,1.2
+2026-12-25,Snowbird,2026-12-27,2,American,0.94
+2026-12-25,Snowbird,2026-12-27,2,European,0.62
+2026-12-25,Snowbird,2026-12-27,2,Canadian,7.94
+2026-12-25,Snowbird,2026-12-28,3,American,0
+2026-12-25,Snowbird,2026-12-28,3,European,0
+2026-12-25,Snowbird,2026-12-28,3,Canadian,0
+2026-12-25,Snowbird,2026-12-29,4,American,0
+2026-12-25,Snowbird,2026-12-29,4,European,0
+2026-12-25,Snowbird,2026-12-29,4,Canadian,0.31
+2026-12-25,Snowbird,2026-12-30,5,American,5.07
+2026-12-25,Snowbird,2026-12-30,5,European,1.95
+2026-12-25,Snowbird,2026-12-30,5,Canadian,10.44
+2026-12-25,Snowbird,2026-12-31,6,American,12.29
+2026-12-25,Snowbird,2026-12-31,6,European,3.83
+2026-12-25,Snowbird,2026-12-31,6,Canadian,11.05
+2026-12-25,Snowbird,2027-01-01,7,American,7.22
+2026-12-25,Snowbird,2027-01-01,7,European,4.84
+2026-12-25,Snowbird,2027-01-01,7,Canadian,0.35
+2026-12-25,Snowbird,2027-01-02,8,American,8.14
+2026-12-25,Snowbird,2027-01-02,8,European,13.1
+2026-12-25,Snowbird,2027-01-02,8,Canadian,2.61
+2026-12-25,Snowbird,2027-01-03,9,American,0.24
+2026-12-25,Snowbird,2027-01-03,9,European,0.88
+2026-12-25,Snowbird,2027-01-04,10,American,0
+2026-12-25,Snowbird,2027-01-04,10,European,0
+2026-12-25,Snowbird,2027-01-05,11,American,0.19
+2026-12-25,Snowbird,2027-01-05,11,European,0
+2026-12-25,Snowbird,2027-01-06,12,American,2.36
+2026-12-25,Snowbird,2027-01-06,12,European,0
+2026-12-25,Snowbird,2027-01-07,13,American,12.66
+2026-12-25,Snowbird,2027-01-07,13,European,0
+2026-12-25,Snowbird,2027-01-08,14,American,1.88
+2026-12-25,Brighton,2026-12-25,0,American,4.91
+2026-12-25,Brighton,2026-12-25,0,European,2.34
+2026-12-25,Brighton,2026-12-25,0,Canadian,7.74
+2026-12-25,Brighton,2026-12-26,1,American,0.06
+2026-12-25,Brighton,2026-12-26,1,European,0.69
+2026-12-25,Brighton,2026-12-26,1,Canadian,1.2
+2026-12-25,Brighton,2026-12-27,2,American,0.88
+2026-12-25,Brighton,2026-12-27,2,European,0.69
+2026-12-25,Brighton,2026-12-27,2,Canadian,7.94
+2026-12-25,Brighton,2026-12-28,3,American,0
+2026-12-25,Brighton,2026-12-28,3,European,0
+2026-12-25,Brighton,2026-12-28,3,Canadian,0
+2026-12-25,Brighton,2026-12-29,4,American,0
+2026-12-25,Brighton,2026-12-29,4,European,0.13
+2026-12-25,Brighton,2026-12-29,4,Canadian,0.31
+2026-12-25,Brighton,2026-12-30,5,American,11.9
+2026-12-25,Brighton,2026-12-30,5,European,2.86
+2026-12-25,Brighton,2026-12-30,5,Canadian,10.44
+2026-12-25,Brighton,2026-12-31,6,American,18.73
+2026-12-25,Brighton,2026-12-31,6,European,5.94
+2026-12-25,Brighton,2026-12-31,6,Canadian,11.05
+2026-12-25,Brighton,2027-01-01,7,American,11.82
+2026-12-25,Brighton,2027-01-01,7,European,6.66
+2026-12-25,Brighton,2027-01-01,7,Canadian,0.46
+2026-12-25,Brighton,2027-01-02,8,American,9.82
+2026-12-25,Brighton,2027-01-02,8,European,12.23
+2026-12-25,Brighton,2027-01-02,8,Canadian,2.61
+2026-12-25,Brighton,2027-01-03,9,American,0
+2026-12-25,Brighton,2027-01-03,9,European,1.18
+2026-12-25,Brighton,2027-01-04,10,American,0
+2026-12-25,Brighton,2027-01-04,10,European,0
+2026-12-25,Brighton,2027-01-05,11,American,0.19
+2026-12-25,Brighton,2027-01-05,11,European,0.06
+2026-12-25,Brighton,2027-01-06,12,American,0.19
+2026-12-25,Brighton,2027-01-06,12,European,0.06
+2026-12-25,Brighton,2027-01-07,13,American,10.4
+2026-12-25,Brighton,2027-01-07,13,European,0
+2026-12-25,Brighton,2027-01-08,14,American,0.94
+2026-12-25,Solitude,2026-12-25,0,American,6.11
+2026-12-25,Solitude,2026-12-25,0,European,2.34
+2026-12-25,Solitude,2026-12-25,0,Canadian,7.74
+2026-12-25,Solitude,2026-12-26,1,American,0.06
+2026-12-25,Solitude,2026-12-26,1,European,0.69
+2026-12-25,Solitude,2026-12-26,1,Canadian,1.2
+2026-12-25,Solitude,2026-12-27,2,American,0.88
+2026-12-25,Solitude,2026-12-27,2,European,0.69
+2026-12-25,Solitude,2026-12-27,2,Canadian,7.94
+2026-12-25,Solitude,2026-12-28,3,American,0
+2026-12-25,Solitude,2026-12-28,3,European,0
+2026-12-25,Solitude,2026-12-28,3,Canadian,0
+2026-12-25,Solitude,2026-12-29,4,American,0
+2026-12-25,Solitude,2026-12-29,4,European,0.13
+2026-12-25,Solitude,2026-12-29,4,Canadian,0.31
+2026-12-25,Solitude,2026-12-30,5,American,9.67
+2026-12-25,Solitude,2026-12-30,5,European,2.86
+2026-12-25,Solitude,2026-12-30,5,Canadian,10.44
+2026-12-25,Solitude,2026-12-31,6,American,18.73
+2026-12-25,Solitude,2026-12-31,6,European,5.94
+2026-12-25,Solitude,2026-12-31,6,Canadian,8.5
+2026-12-25,Solitude,2027-01-01,7,American,11.82
+2026-12-25,Solitude,2027-01-01,7,European,6.66
+2026-12-25,Solitude,2027-01-01,7,Canadian,0.35
+2026-12-25,Solitude,2027-01-02,8,American,7.98
+2026-12-25,Solitude,2027-01-02,8,European,12.23
+2026-12-25,Solitude,2027-01-02,8,Canadian,2.61
+2026-12-25,Solitude,2027-01-03,9,American,0
+2026-12-25,Solitude,2027-01-03,9,European,0.94
+2026-12-25,Solitude,2027-01-04,10,American,0
+2026-12-25,Solitude,2027-01-04,10,European,0
+2026-12-25,Solitude,2027-01-05,11,American,0.19
+2026-12-25,Solitude,2027-01-05,11,European,0.06
+2026-12-25,Solitude,2027-01-06,12,American,0.19
+2026-12-25,Solitude,2027-01-06,12,European,0.06
+2026-12-25,Solitude,2027-01-07,13,American,10.4
+2026-12-25,Solitude,2027-01-07,13,European,0
+2026-12-25,Solitude,2027-01-08,14,American,0.94
+2026-12-25,Deer Valley,2026-12-25,0,American,2.14
+2026-12-25,Deer Valley,2026-12-25,0,European,2.02
+2026-12-25,Deer Valley,2026-12-25,0,Canadian,1.13
+2026-12-25,Deer Valley,2026-12-26,1,American,0.06
+2026-12-25,Deer Valley,2026-12-26,1,European,0.06
+2026-12-25,Deer Valley,2026-12-26,1,Canadian,0
+2026-12-25,Deer Valley,2026-12-27,2,American,0.62
+2026-12-25,Deer Valley,2026-12-27,2,European,0.82
+2026-12-25,Deer Valley,2026-12-27,2,Canadian,1.07
+2026-12-25,Deer Valley,2026-12-28,3,American,0
+2026-12-25,Deer Valley,2026-12-28,3,European,0
+2026-12-25,Deer Valley,2026-12-28,3,Canadian,0
+2026-12-25,Deer Valley,2026-12-29,4,American,0
+2026-12-25,Deer Valley,2026-12-29,4,European,0
+2026-12-25,Deer Valley,2026-12-29,4,Canadian,0
+2026-12-25,Deer Valley,2026-12-30,5,American,8.91
+2026-12-25,Deer Valley,2026-12-30,5,European,2.0
+2026-12-25,Deer Valley,2026-12-30,5,Canadian,3.22
+2026-12-25,Deer Valley,2026-12-31,6,American,19.05
+2026-12-25,Deer Valley,2026-12-31,6,European,2.2
+2026-12-25,Deer Valley,2026-12-31,6,Canadian,5.68
+2026-12-25,Deer Valley,2027-01-01,7,American,11.05
+2026-12-25,Deer Valley,2027-01-01,7,European,6.73
+2026-12-25,Deer Valley,2027-01-01,7,Canadian,0
+2026-12-25,Deer Valley,2027-01-02,8,American,4.15
+2026-12-25,Deer Valley,2027-01-02,8,European,14.43
+2026-12-25,Deer Valley,2027-01-02,8,Canadian,0.83
+2026-12-25,Deer Valley,2027-01-03,9,American,0
+2026-12-25,Deer Valley,2027-01-03,9,European,0.62
+2026-12-25,Deer Valley,2027-01-04,10,American,0
+2026-12-25,Deer Valley,2027-01-04,10,European,0
+2026-12-25,Deer Valley,2027-01-05,11,American,0
+2026-12-25,Deer Valley,2027-01-05,11,European,0
+2026-12-25,Deer Valley,2027-01-06,12,American,0.38
+2026-12-25,Deer Valley,2027-01-06,12,European,0
+2026-12-25,Deer Valley,2027-01-07,13,American,7.38
+2026-12-25,Deer Valley,2027-01-07,13,European,0
+2026-12-25,Deer Valley,2027-01-08,14,American,0.48
+2026-12-25,Snowbasin,2026-12-25,0,American,3.9
+2026-12-25,Snowbasin,2026-12-25,0,European,1.5
+2026-12-25,Snowbasin,2026-12-25,0,Canadian,4.29
+2026-12-25,Snowbasin,2026-12-26,1,American,0.06
+2026-12-25,Snowbasin,2026-12-26,1,European,0.06
+2026-12-25,Snowbasin,2026-12-26,1,Canadian,0.82
+2026-12-25,Snowbasin,2026-12-27,2,American,0.5
+2026-12-25,Snowbasin,2026-12-27,2,European,0.82
+2026-12-25,Snowbasin,2026-12-27,2,Canadian,5.17
+2026-12-25,Snowbasin,2026-12-28,3,American,0
+2026-12-25,Snowbasin,2026-12-28,3,European,0
+2026-12-25,Snowbasin,2026-12-28,3,Canadian,0
+2026-12-25,Snowbasin,2026-12-29,4,American,0
+2026-12-25,Snowbasin,2026-12-29,4,European,0
+2026-12-25,Snowbasin,2026-12-29,4,Canadian,0
+2026-12-25,Snowbasin,2026-12-30,5,American,1.08
+2026-12-25,Snowbasin,2026-12-30,5,European,2.83
+2026-12-25,Snowbasin,2026-12-30,5,Canadian,1.38
+2026-12-25,Snowbasin,2026-12-31,6,American,4.15
+2026-12-25,Snowbasin,2026-12-31,6,European,0
+2026-12-25,Snowbasin,2026-12-31,6,Canadian,1.77
+2026-12-25,Snowbasin,2027-01-01,7,American,5.68
+2026-12-25,Snowbasin,2027-01-01,7,European,10.43
+2026-12-25,Snowbasin,2027-01-01,7,Canadian,0
+2026-12-25,Snowbasin,2027-01-02,8,American,6.9
+2026-12-25,Snowbasin,2027-01-02,8,European,17.86
+2026-12-25,Snowbasin,2027-01-02,8,Canadian,2.95
+2026-12-25,Snowbasin,2027-01-03,9,American,1.33
+2026-12-25,Snowbasin,2027-01-03,9,European,0.24
+2026-12-25,Snowbasin,2027-01-04,10,American,0
+2026-12-25,Snowbasin,2027-01-04,10,European,0
+2026-12-25,Snowbasin,2027-01-05,11,American,0
+2026-12-25,Snowbasin,2027-01-05,11,European,0
+2026-12-25,Snowbasin,2027-01-06,12,American,1.7
+2026-12-25,Snowbasin,2027-01-06,12,European,0
+2026-12-25,Snowbasin,2027-01-07,13,American,14.18
+2026-12-25,Snowbasin,2027-01-07,13,European,0
+2026-12-25,Snowbasin,2027-01-08,14,American,11.82
+2026-12-25,Arapahoe Basin,2026-12-25,0,American,0.88
+2026-12-25,Arapahoe Basin,2026-12-25,0,European,0
+2026-12-25,Arapahoe Basin,2026-12-25,0,Canadian,0.69
+2026-12-25,Arapahoe Basin,2026-12-26,1,American,0.94
+2026-12-25,Arapahoe Basin,2026-12-26,1,European,0.94
+2026-12-25,Arapahoe Basin,2026-12-26,1,Canadian,1.88
+2026-12-25,Arapahoe Basin,2026-12-27,2,American,1.26
+2026-12-25,Arapahoe Basin,2026-12-27,2,European,0.78
+2026-12-25,Arapahoe Basin,2026-12-27,2,Canadian,2.52
+2026-12-25,Arapahoe Basin,2026-12-28,3,American,0
+2026-12-25,Arapahoe Basin,2026-12-28,3,European,0
+2026-12-25,Arapahoe Basin,2026-12-28,3,Canadian,0
+2026-12-25,Arapahoe Basin,2026-12-29,4,American,0
+2026-12-25,Arapahoe Basin,2026-12-29,4,European,0
+2026-12-25,Arapahoe Basin,2026-12-29,4,Canadian,0
+2026-12-25,Arapahoe Basin,2026-12-30,5,American,0
+2026-12-25,Arapahoe Basin,2026-12-30,5,European,0.13
+2026-12-25,Arapahoe Basin,2026-12-30,5,Canadian,0
+2026-12-25,Arapahoe Basin,2026-12-31,6,American,0
+2026-12-25,Arapahoe Basin,2026-12-31,6,European,0
+2026-12-25,Arapahoe Basin,2026-12-31,6,Canadian,0.16
+2026-12-25,Arapahoe Basin,2027-01-01,7,American,0
+2026-12-25,Arapahoe Basin,2027-01-01,7,European,0
+2026-12-25,Arapahoe Basin,2027-01-01,7,Canadian,0
+2026-12-25,Arapahoe Basin,2027-01-02,8,American,0
+2026-12-25,Arapahoe Basin,2027-01-02,8,European,0.05
+2026-12-25,Arapahoe Basin,2027-01-02,8,Canadian,0
+2026-12-25,Arapahoe Basin,2027-01-03,9,American,0.38
+2026-12-25,Arapahoe Basin,2027-01-03,9,European,2.64
+2026-12-25,Arapahoe Basin,2027-01-04,10,American,0
+2026-12-25,Arapahoe Basin,2027-01-04,10,European,0.32
+2026-12-25,Arapahoe Basin,2027-01-05,11,American,0
+2026-12-25,Arapahoe Basin,2027-01-05,11,European,0
+2026-12-25,Arapahoe Basin,2027-01-06,12,American,6.38
+2026-12-25,Arapahoe Basin,2027-01-06,12,European,0
+2026-12-25,Arapahoe Basin,2027-01-07,13,American,1.18
+2026-12-25,Arapahoe Basin,2027-01-07,13,European,0
+2026-12-25,Arapahoe Basin,2027-01-08,14,American,3.54
+2026-12-25,Copper,2026-12-25,0,American,1.01
+2026-12-25,Copper,2026-12-25,0,European,0.08
+2026-12-25,Copper,2026-12-25,0,Canadian,0.38
+2026-12-25,Copper,2026-12-26,1,American,0.75
+2026-12-25,Copper,2026-12-26,1,European,1.1
+2026-12-25,Copper,2026-12-26,1,Canadian,0
+2026-12-25,Copper,2026-12-27,2,American,2.2
+2026-12-25,Copper,2026-12-27,2,European,1.42
+2026-12-25,Copper,2026-12-27,2,Canadian,1.02
+2026-12-25,Copper,2026-12-28,3,American,0
+2026-12-25,Copper,2026-12-28,3,European,0
+2026-12-25,Copper,2026-12-28,3,Canadian,0
+2026-12-25,Copper,2026-12-29,4,American,0
+2026-12-25,Copper,2026-12-29,4,European,0
+2026-12-25,Copper,2026-12-29,4,Canadian,0
+2026-12-25,Copper,2026-12-30,5,American,0
+2026-12-25,Copper,2026-12-30,5,European,0.13
+2026-12-25,Copper,2026-12-30,5,Canadian,0
+2026-12-25,Copper,2026-12-31,6,American,0
+2026-12-25,Copper,2026-12-31,6,European,0.13
+2026-12-25,Copper,2026-12-31,6,Canadian,0
+2026-12-25,Copper,2027-01-01,7,American,0
+2026-12-25,Copper,2027-01-01,7,European,0
+2026-12-25,Copper,2027-01-01,7,Canadian,0
+2026-12-25,Copper,2027-01-02,8,American,0
+2026-12-25,Copper,2027-01-02,8,European,0
+2026-12-25,Copper,2027-01-02,8,Canadian,0
+2026-12-25,Copper,2027-01-03,9,American,1.33
+2026-12-25,Copper,2027-01-03,9,European,1.7
+2026-12-25,Copper,2027-01-04,10,American,0
+2026-12-25,Copper,2027-01-04,10,European,0.19
+2026-12-25,Copper,2027-01-05,11,American,0
+2026-12-25,Copper,2027-01-05,11,European,0
+2026-12-25,Copper,2027-01-06,12,American,5.66
+2026-12-25,Copper,2027-01-06,12,European,0
+2026-12-25,Copper,2027-01-07,13,American,1.5
+2026-12-25,Copper,2027-01-07,13,European,0
+2026-12-25,Copper,2027-01-08,14,American,3.08
+2026-12-25,Winter Park,2026-12-25,0,American,0.5
+2026-12-25,Winter Park,2026-12-25,0,European,0
+2026-12-25,Winter Park,2026-12-25,0,Canadian,0.38
+2026-12-25,Winter Park,2026-12-26,1,American,0.5
+2026-12-25,Winter Park,2026-12-26,1,European,1.74
+2026-12-25,Winter Park,2026-12-26,1,Canadian,1.58
+2026-12-25,Winter Park,2026-12-27,2,American,1.34
+2026-12-25,Winter Park,2026-12-27,2,European,0.86
+2026-12-25,Winter Park,2026-12-27,2,Canadian,1.39
+2026-12-25,Winter Park,2026-12-28,3,American,0
+2026-12-25,Winter Park,2026-12-28,3,European,0
+2026-12-25,Winter Park,2026-12-28,3,Canadian,0.06
+2026-12-25,Winter Park,2026-12-29,4,American,0
+2026-12-25,Winter Park,2026-12-29,4,European,0
+2026-12-25,Winter Park,2026-12-29,4,Canadian,0
+2026-12-25,Winter Park,2026-12-30,5,American,0
+2026-12-25,Winter Park,2026-12-30,5,European,0.13
+2026-12-25,Winter Park,2026-12-30,5,Canadian,0
+2026-12-25,Winter Park,2026-12-31,6,American,0
+2026-12-25,Winter Park,2026-12-31,6,European,0
+2026-12-25,Winter Park,2026-12-31,6,Canadian,0
+2026-12-25,Winter Park,2027-01-01,7,American,0
+2026-12-25,Winter Park,2027-01-01,7,European,0
+2026-12-25,Winter Park,2027-01-01,7,Canadian,0
+2026-12-25,Winter Park,2027-01-02,8,American,0
+2026-12-25,Winter Park,2027-01-02,8,European,0
+2026-12-25,Winter Park,2027-01-02,8,Canadian,0
+2026-12-25,Winter Park,2027-01-03,9,American,0.75
+2026-12-25,Winter Park,2027-01-03,9,European,1.95
+2026-12-25,Winter Park,2027-01-04,10,American,0.19
+2026-12-25,Winter Park,2027-01-04,10,European,0.56
+2026-12-25,Winter Park,2027-01-05,11,American,0
+2026-12-25,Winter Park,2027-01-05,11,European,0
+2026-12-25,Winter Park,2027-01-06,12,American,7.18
+2026-12-25,Winter Park,2027-01-06,12,European,0
+2026-12-25,Winter Park,2027-01-07,13,American,0.56
+2026-12-25,Winter Park,2027-01-07,13,European,0.13
+2026-12-25,Winter Park,2027-01-08,14,American,2.6
